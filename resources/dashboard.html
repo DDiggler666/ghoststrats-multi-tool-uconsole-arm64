@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GhostStrats Multi Tool — Linux Mint</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0c14;--panel:#171520;--edge:#453653;--accent:#ae83ef;--text:#edeaf5;--muted:#b5aebf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+header{background:#14101f;border-bottom:1px solid var(--edge);padding:16px max(20px,calc((100% - 1220px)/2));display:flex;gap:15px;align-items:center}
+.logo{width:78px;height:54px;border-radius:5px;object-fit:contain;background:#070609}.brand{flex:1;min-width:0}.brand h1{font-size:22px;margin:0;letter-spacing:.5px}.brand p{color:#bba4d7;font-size:12px;margin:5px 0 0}main{max-width:1220px;padding:25px 20px 50px;margin:auto}
+h2{font-size:19px;letter-spacing:.3px;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 22px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{min-height:210px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--edge);border-radius:9px;padding:18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:6px}.number{font-variant-numeric:tabular-nums;color:#9385a5;font-size:12px}.kind{font-size:11px;color:#d4c3ec;border:1px solid #6a537c;border-radius:5px;padding:3px 7px}
+h3{font-size:18px;margin:16px 0 3px}.category{color:#b39ac9;font-size:12px;margin:0}.desc{color:#c9c2d0;font-size:13px;line-height:1.55;flex:1;margin:13px 0 18px}
+.action{display:flex;align-items:center;gap:10px}.button{background:#654393;color:white;border:1px solid #a17bd2;border-radius:6px;padding:10px 13px;cursor:pointer;font:600 13px system-ui;text-decoration:none;text-align:center;flex:1}
+.button:hover,.button:focus-visible{background:#7c55ad;outline:none}.state{font-size:11px;color:#b9aaba;white-space:nowrap}.state.running{color:#8dd1a9}.state.exited{color:#e9a1a1}
+footer{margin-top:26px;border-top:1px solid #41364a;padding-top:18px;font-size:12px;line-height:1.6;color:var(--muted)}
+.exit{float:right;background:#261b30;border:1px solid #705a7e;color:#d5c1e9;border-radius:6px;font-size:12px;padding:8px 12px;cursor:pointer}.exit:hover{background:#372644}.message{margin:0 0 20px;border:1px solid #554267;background:#1c1726;border-radius:6px;padding:13px 15px;font-size:13px;color:#dbd2e5}
+.message.error{border-color:#a95a5a}.small{font-size:12px;color:#ada3b9;margin-top:6px}.open-link{color:#d7baff}
+@media(max-width:640px){header{padding:14px 18px}.brand h1{font-size:18px}.grid{grid-template-columns:1fr}main{padding:22px 15px 40px}}
+</style>
+</head>
+<body>
+<header>
+<img src="/resources/eyes.png" class="logo" alt="GhostStrats eyes">
+<div class="brand"><h1>GHOSTSTRATS MULTI TOOL</h1><p>UCONSOLE / DEBIAN ARM64 • INTERIM BUILD</p></div>
+</header>
+<main>
+<h2>Available Linux tools</h2>
+<p class="sub">Local/web tools run here. Upstream native GhostStrats Linux binaries are amd64-only; unavailable items need an arm64 source/build. <button type="button" id="exit" class="exit">Exit all tools</button></p>
+<div class="message" role="status" id="message">Ready. Choose a tool below.</div>
+<div id="tools" class="grid"></div>
+<footer>Tools run locally unless they explicitly retrieve public information. Wireless discovery depends on supported adapters and Linux utilities. GS Spectrum Scanner and GS Anti-Censorship have Linux-specific limitations. GS Local Chat connects computers running the application on a reachable local network. <strong>Safety is an Illusion.</strong></footer>
+</main>
+<script>
+const tools=__TOOLS__;
+const token='__TOKEN__';
+const labels={native:'Linux build',web:'Local workbench',limited:'Linux limited',linux:'Linux adapted',unavailable:'Needs arm64 build'};
+const localPages={osint:'/resources/GS_OSINT.html',dark_web:'/resources/gs_dark_web.html',network_view:'/network'};
+const list=document.getElementById('tools');
+const message=document.getElementById('message');
+const elements={};
+function notify(s,error=false){message.textContent=s;message.classList.toggle('error',error)}
+for(let i=0;i<tools.length;i++){
+ const t=tools[i], card=document.createElement('article');card.className='card';
+ const top=document.createElement('div');top.className='topline';
+ const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');
+ const kind=document.createElement('span');kind.className='kind';kind.textContent=labels[t.kind];top.append(num,kind);
+ const h=document.createElement('h3');h.textContent=t.name;
+ const cat=document.createElement('p');cat.className='category';cat.textContent=t.category;
+ const desc=document.createElement('p');desc.className='desc';desc.textContent=t.description;
+ const a=document.createElement('div');a.className='action';
+ const button=document.createElement(localPages[t.id]?'a':'button');button.className='button';button.textContent='Launch tool';
+ if(localPages[t.id]){button.href=localPages[t.id];button.target='_blank';button.rel='noopener noreferrer';button.addEventListener('click',()=>notify('Opening '+t.name+'…'))}
+ else if(t.kind==='unavailable'){button.type='button';button.disabled=true;button.textContent='Unavailable (amd64)';state.textContent='Needs arm64 source'}
+ else{button.type='button';button.addEventListener('click',()=>start(t.id,t.name,button))}
+ const state=document.createElement('span');state.className='state';state.textContent='Ready';a.append(button,state);
+ card.append(top,h,cat,desc,a);list.append(card);elements[t.id]={state,button};
+}
+async function start(id,name,button){
+ button.disabled=true;notify('Starting '+name+'…');
+ try{
+  let res=await fetch('/api/launch',{method:'POST',headers:{'Content-Type':'application/json','X-GS-Token':token},body:JSON.stringify({tool:id})});
+  let body=await res.json();if(!res.ok)throw Error(body.error||'Launch failed');
+  notify(name+': '+body.result+'. The tool may open in a separate browser tab.');
+  if(body.url)notify(name+' is already running. Open it using the link beside its card.');
+ }catch(err){notify(name+': '+err.message,true)}finally{button.disabled=false;refresh()}
+}
+async function refresh(){
+ try{
+  const res=await fetch('/api/status');if(!res.ok)return;const stats=await res.json();
+  for(const [id,obj] of Object.entries(stats)){
+   if(!elements[id])continue;const el=elements[id].state;el.className='state '+(obj.status.startsWith('running')?'running':'exited');
+   el.textContent=obj.status.startsWith('running')?'Running':'Stopped';
+   if(obj.url){let link=document.createElement('a');link.href=obj.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open';link.className='open-link';el.replaceChildren(link)}
+  }
+ }catch(err){}
+}
+document.getElementById('exit').addEventListener('click',async()=>{
+ if(!window.confirm('Close GhostStrats Multi Tool and stop the tools opened by this launcher?'))return;
+ notify('Closing GhostStrats Multi Tool…');
+ try{await fetch('/api/exit',{method:'POST',headers:{'X-GS-Token':token}})}catch(e){}
+ notify('GhostStrats Multi Tool is closed. You can close this browser tab.');
+});
+refresh();setInterval(refresh,2500);
+</script>
+</body>
+</html>
